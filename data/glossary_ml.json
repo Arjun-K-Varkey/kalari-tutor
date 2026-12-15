@@ -1,0 +1,18 @@
+[
+  {"en": "mean", "ml": "ശരാശരി", "avoid": ["മീൻ"], "note": "never write \"മീൻ\" (that means fish)", "reviewed": false},
+  {"en": "square (of a number)", "ml": "വർഗ്ഗം", "avoid": ["സ്ക്വയർ"], "note": "", "reviewed": false},
+  {"en": "square root", "ml": "വർഗ്ഗമൂലം", "note": "", "reviewed": false},
+  {"en": "error", "ml": "പിശക്", "avoid": ["എറർ"], "note": "", "reviewed": false},
+  {"en": "sum / total", "ml": "ആകെത്തുക", "note": "", "reviewed": false},
+  {"en": "divide", "ml": "ഹരിക്കുക", "note": "", "reviewed": false},
+  {"en": "multiply", "ml": "ഗുണിക്കുക", "note": "", "reviewed": false},
+  {"en": "percentage", "ml": "ശതമാനം", "avoid": ["പെർസന്റേജ്"], "note": "", "reviewed": false},
+  {"en": "fraction", "ml": "ഭിന്നസംഖ്യ", "note": "", "reviewed": false},
+  {"en": "decimal", "ml": "ദശാംശം", "note": "", "reviewed": false},
+  {"en": "probability", "ml": "സാധ്യത", "note": "", "reviewed": false},
+  {"en": "prediction", "ml": "പ്രവചനം", "note": "", "reviewed": false},
+  {"en": "accuracy", "ml": "കൃത്യത", "note": "", "reviewed": false},
+  {"en": "slope / derivative", "ml": "ചരിവ്", "note": "keep \"derivative\" in brackets", "reviewed": false},
+  {"en": "vector", "ml": "സദിശം", "note": "keep \"vector\" in brackets; teacher to confirm", "reviewed": false},
+  {"en": "learning rate", "ml": "പഠന നിരക്ക്", "note": "keep \"learning rate\" in brackets; teacher to confirm", "reviewed": false}
+]

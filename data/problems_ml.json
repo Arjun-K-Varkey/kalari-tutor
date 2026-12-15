@@ -1,0 +1,122 @@
+[
+ {
+  "id": "acc-01",
+  "topic": "accuracy / ശതമാനം",
+  "name": "അനു",
+  "profile": "Anu is a first-year degree student. She is quick with numbers but often subtracts when she should divide.",
+  "question": "ഒരു മോഡൽ 80 ചിത്രങ്ങൾ പരിശോധിച്ചു. അതിൽ 68 എണ്ണം ശരിയായി തിരിച്ചറിഞ്ഞു. മോഡലിന്റെ കൃത്യത (accuracy) എത്ര ശതമാനമാണ്?",
+  "solution": "കൃത്യത = ശരിയായവ ÷ ആകെ = 68 ÷ 80 = 0.85. ശതമാനത്തിൽ 0.85 × 100 = 85%.",
+  "wrong": "തെറ്റിയവ 80 - 68 = 12. അപ്പോൾ കൃത്യത 100 - 12 = 88%.",
+  "gold": "85"
+ },
+ {
+  "id": "avg-01",
+  "topic": "ശരാശരി (mean)",
+  "name": "രാഹുൽ",
+  "profile": "Rahul is a plus-two student who helps on his family's cardamom farm. He counts carefully but rushes the last step.",
+  "question": "ഒരു ഏലത്തോട്ടത്തിൽ അഞ്ചു ദിവസം പറിച്ച ഏലം (കിലോയിൽ): 13, 15, 9, 14, 11. ഒരു ദിവസത്തെ ശരാശരി എത്ര കിലോ?",
+  "solution": "ആകെ = 13 + 15 + 9 + 14 + 11 = 62. ദിവസങ്ങൾ 5. ശരാശരി = 62 ÷ 5 = 12.4 കിലോ.",
+  "wrong": "13 + 15 + 9 + 14 + 11 = 62. 62 / 4 = 15.5 കിലോ.",
+  "gold": "12.4"
+ },
+ {
+  "id": "mse-01",
+  "topic": "mean squared error",
+  "name": "ഫാത്തിമ",
+  "profile": "Fathima is learning machine learning on her own after work. She knows averages well and mixes up MSE with the mean of the errors.",
+  "question": "യഥാർത്ഥ വിലകൾ 3, 5, 8, 6. മോഡലിന്റെ പ്രവചനങ്ങൾ 2, 7, 8, 9. Mean Squared Error (MSE) എത്ര?",
+  "solution": "പിശകുകൾ: 3-2 = 1, 5-7 = -2, 8-8 = 0, 6-9 = -3. വർഗ്ഗങ്ങൾ: 1, 4, 0, 9. ആകെ 14. MSE = 14 ÷ 4 = 3.5.",
+  "wrong": "പിശകുകൾ 1, 2, 0, 3. ആകെ 6. 6 / 4 = 1.5.",
+  "gold": "3.5"
+ },
+ {
+  "id": "dot-01",
+  "topic": "vector dot product",
+  "name": "ജോസഫ്",
+  "profile": "Joseph is an engineering student who remembers formulas loosely and adds where he should multiply.",
+  "question": "a = [2, 3, 1], b = [4, 0, 5] എന്നീ വെക്ടറുകളുടെ dot product (a · b) എത്ര?",
+  "solution": "a · b = 2×4 + 3×0 + 1×5 = 8 + 0 + 5 = 13.",
+  "wrong": "(2+4) + (3+0) + (1+5) = 6 + 3 + 6 = 15.",
+  "gold": "13"
+ },
+ {
+  "id": "deriv-01",
+  "topic": "ചരിവ് / derivative",
+  "name": "ലക്ഷ്മി",
+  "profile": "Lakshmi is a school teacher refreshing calculus for AI. She remembers that the power comes down but forgets to reduce it correctly.",
+  "question": "y = 3x² എന്ന വക്രത്തിന് x = 4 എന്ന ബിന്ദുവിലെ ചരിവ് (derivative) എത്ര?",
+  "solution": "dy/dx = 2 × 3x = 6x. x = 4 ആകുമ്പോൾ 6 × 4 = 24.",
+  "wrong": "3x² ന്റെ derivative 3x ആണ്. x = 4 ആകുമ്പോൾ 3 × 4 = 12.",
+  "gold": "24"
+ },
+ {
+  "id": "gd-01",
+  "topic": "gradient descent",
+  "name": "നിഖിൽ",
+  "profile": "Nikhil is a BCA student. He understands the update rule but gets the direction (sign) wrong.",
+  "question": "Gradient descent-ൽ ഇപ്പോഴത്തെ weight w = 5, gradient = 4, learning rate = 0.1. ഒരു step കഴിഞ്ഞാൽ പുതിയ w എത്ര?",
+  "solution": "പുതിയ w = w - learning rate × gradient = 5 - 0.1 × 4 = 5 - 0.4 = 4.6.",
+  "wrong": "0.1 × 4 = 0.4. പുതിയ w = 5 + 0.4 = 5.4.",
+  "gold": "4.6"
+ },
+ {
+  "id": "prob-01",
+  "topic": "സാധ്യത (probability)",
+  "name": "ശ്രീക്കുട്ടി",
+  "profile": "Sreekutty is a plus-one student. She divides by the wrong total because she counts only the other colours.",
+  "question": "ഒരു പെട്ടിയിൽ 3 ചുവപ്പ്, 5 നീല, 2 പച്ച പന്തുകൾ ഉണ്ട്. കണ്ണടച്ച് ഒരു പന്ത് എടുത്താൽ അത് നീല ആകാനുള്ള സാധ്യത എത്ര? (ദശാംശത്തിൽ)",
+  "solution": "ആകെ പന്തുകൾ = 3 + 5 + 2 = 10. നീല 5. സാധ്യത = 5 ÷ 10 = 0.5.",
+  "wrong": "നീല അല്ലാത്തവ 3 + 2 = 5. നീല 5. സാധ്യത 5 / 5 = 1.",
+  "gold": "0.5"
+ },
+ {
+  "id": "prec-01",
+  "topic": "precision",
+  "name": "ആദിൽ",
+  "profile": "Adil works in a call centre and is learning AI evaluation. He confuses precision with recall.",
+  "question": "ഒരു മോഡൽ 50 ഇമെയിലുകൾ സ്പാം ആണെന്ന് പറഞ്ഞു. അതിൽ 40 എണ്ണം യഥാർത്ഥത്തിൽ സ്പാം ആയിരുന്നു. ആകെ സ്പാം ഇമെയിലുകൾ 64 എണ്ണം. മോഡലിന്റെ precision എത്ര ശതമാനം?",
+  "solution": "Precision = സ്പാം എന്ന് പറഞ്ഞതിൽ ശരിയായവ ÷ സ്പാം എന്ന് പറഞ്ഞവ = 40 ÷ 50 = 0.8 = 80%.",
+  "wrong": "40 / 64 = 0.625. അപ്പോൾ precision 62.5%.",
+  "gold": "80"
+ },
+ {
+  "id": "matvec-01",
+  "topic": "matrix × vector",
+  "name": "മീര",
+  "profile": "Meera is a maths graduate new to AI. She multiplies down the columns instead of across the rows.",
+  "question": "M = [[1, 2], [3, 4]] എന്ന matrix-നെ v = [5, 6] എന്ന വെക്ടർ കൊണ്ട് ഗുണിക്കുമ്പോൾ (M × v) കിട്ടുന്ന വെക്ടറിലെ രണ്ടാമത്തെ സംഖ്യ എത്ര?",
+  "solution": "രണ്ടാമത്തെ വരി [3, 4]. 3×5 + 4×6 = 15 + 24 = 39.",
+  "wrong": "രണ്ടാമത്തെ column [2, 4]. 2×5 + 4×6 = 10 + 24 = 34.",
+  "gold": "39"
+ },
+ {
+  "id": "norm-01",
+  "topic": "min-max normalisation",
+  "name": "വിഷ്ണു",
+  "profile": "Vishnu is preparing data for his first ML project. He subtracts the minimum on top but forgets to do it on the bottom.",
+  "question": "ഒരു ഡാറ്റാസെറ്റിൽ ഏറ്റവും കുറഞ്ഞ മൂല്യം 20, ഏറ്റവും കൂടിയത് 70. Min-max normalisation ചെയ്യുമ്പോൾ 55 എന്ന മൂല്യം എത്ര ആകും?",
+  "solution": "(55 - 20) ÷ (70 - 20) = 35 ÷ 50 = 0.7.",
+  "wrong": "55 - 20 = 35. 35 / 70 = 0.5.",
+  "gold": "0.7"
+ },
+ {
+  "id": "neuron-01",
+  "topic": "ഒരു neuron-ന്റെ output (ReLU)",
+  "name": "ആതിര",
+  "profile": "Athira is a diploma student. She multiplies inputs by weights correctly but forgets the bias.",
+  "question": "ഒരു neuron-ന് inputs x1 = 2, x2 = 3; weights w1 = 0.5, w2 = -1; bias = 6. Activation ReLU ആണ്. Output എത്ര?",
+  "solution": "z = 2×0.5 + 3×(-1) + 6 = 1 - 3 + 6 = 4. ReLU(4) = 4.",
+  "wrong": "2×0.5 + 3×(-1) = 1 - 3 = -2. ReLU(-2) = 0.",
+  "gold": "4"
+ },
+ {
+  "id": "cost-01",
+  "topic": "LLM token ചെലവ്",
+  "name": "ബിനു",
+  "profile": "Binu runs a small shop and wants to use an AI chatbot. He forgets that the price is per thousand tokens.",
+  "question": "ഒരു AI സേവനം 1000 tokens-ന് ₹2 ഈടാക്കുന്നു. 25 ചോദ്യങ്ങൾ, ഓരോന്നിനും 400 tokens. ആകെ ചെലവ് എത്ര രൂപ?",
+  "solution": "ആകെ tokens = 25 × 400 = 10000. 10000 ÷ 1000 = 10 തവണ. ചെലവ് = 10 × 2 = ₹20.",
+  "wrong": "25 × 400 = 10000. 10000 × 2 = ₹20000.",
+  "gold": "20"
+ }
+]
