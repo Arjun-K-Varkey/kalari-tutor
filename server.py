@@ -48,7 +48,8 @@ class AashanApp:
         self.problems = {it["id"]: it for it in items}
         self.problem_order = [it["id"] for it in items]
         self._secret = (secret or os.environ.get("AASHAN_HMAC_SECRET") or os.urandom(32).hex()).encode("utf-8")
-        self.enabled = (os.environ.get("AASHAN_ENABLED", "1") != "0") if enabled is None else enabled
+        has_key = bool(config.API_KEY or os.environ.get("KALARI_API_KEY", ""))
+        self.enabled = (os.environ.get("AASHAN_ENABLED", "1") != "0" and has_key) if enabled is None else enabled
         self.pilot = (os.environ.get("AASHAN_PILOT") == "1") if pilot is None else pilot
         self.log_sessions = (os.environ.get("AASHAN_LOG_SESSIONS") == "1") if log_sessions is None else log_sessions
         raw_origins = os.environ.get("AASHAN_ALLOWED_ORIGINS", "https://ai-kalari.sarea.in")
@@ -56,7 +57,7 @@ class AashanApp:
             {o.strip().rstrip("/") for o in raw_origins.split(",") if o.strip()}
             if allowed_origins is None else {o.rstrip("/") for o in allowed_origins}
         )
-        raw_proxies = os.environ.get("AASHAN_TRUSTED_PROXIES", "127.0.0.1,::1,172.16.0.0/12")
+        raw_proxies = os.environ.get("AASHAN_TRUSTED_PROXIES", "127.0.0.1,::1")
         proxy_list = [p.strip() for p in raw_proxies.split(",") if p.strip()] if trusted_proxies is None else trusted_proxies
         self.trusted_networks = []
         for p in proxy_list:
@@ -241,7 +242,8 @@ class AashanApp:
             return 200, {"ok": True, "saved": False}
 
         alias = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("alias", "") or "anon")) or "anon"
-        sessions_dir = sessions_dir or (config.RUNS / "sessions")
+        env_log_dir = os.environ.get("AASHAN_LOG_DIR", "").strip()
+        sessions_dir = sessions_dir or (config.Path(env_log_dir) if env_log_dir else (config.RUNS / "sessions"))
         sessions_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d-%H%M")
         path = sessions_dir / f"{stamp}_{alias}_{pid}.md"

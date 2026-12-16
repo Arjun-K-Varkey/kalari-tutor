@@ -393,7 +393,7 @@ def test_server_endpoints_and_limits(tmp_path):
             text = "ഉത്തരം 85% ആണ്." if self.n == 1 else "68-നെ 80 കൊണ്ട് ഹരിച്ചു നോക്കൂ."
             return {"choices": [{"message": {"content": text}}], "usage": {}}
 
-    app = server.AashanApp(client=LeakyOnceClient(), secret="test-secret", pilot=False, log_sessions=False)
+    app = server.AashanApp(client=LeakyOnceClient(), secret="test-secret", pilot=False, log_sessions=False, enabled=True)
 
     # 1. Problem endpoint never returns solution or gold
     code, prob = app.get_problem("acc-01")
@@ -457,6 +457,14 @@ def test_runtime_off_switch_and_trusted_proxy_ip(tmp_path):
     assert app.extract_client_ip("172.18.0.2", spoof) == "9.9.9.9"
     assert app.extract_client_ip("172.18.0.2", {"X-Forwarded-For": "8.8.8.8, 1.1.1.1", "X-Real-IP": "7.7.7.7"}) == "8.8.8.8"
     assert app.extract_client_ip("127.0.0.1", {"X-Real-IP": "7.7.7.7"}) == "7.7.7.7"
+
+    # Empty KALARI_API_KEY disables tutor in health check
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(config, "API_KEY", "")
+    monkeypatch.delenv("KALARI_API_KEY", raising=False)
+    app_nokey = server.AashanApp(client=FakeClient(tmp_path), secret="test-secret")
+    assert app_nokey.health() == (200, {"ok": True, "enabled": False})
+    monkeypatch.undo()
 
 
 def test_step_leaks():
