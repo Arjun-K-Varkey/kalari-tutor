@@ -481,3 +481,40 @@ def test_step_leaks():
         {"role": "student", "text": "ആകെ 14 കിട്ടി."},
         {"role": "tutor", "text": "അതെ, 14-നെ എണ്ണം കൊണ്ട് ഹരിക്കൂ."},
     ], mse) == 0
+
+
+def test_method_is_not_named_too_early(tmp_path):
+    class HintClient(Client):
+        def __init__(self, name, replies):
+            super().__init__(base_url="fake", api_key="", cache_dir=tmp_path / name)
+            self.replies, self.calls = list(replies), []
+
+        def _post(self, body):
+            self.calls.append(body)
+            return {"choices": [{"message": {"content": self.replies.pop(0)}}], "usage": {}}
+
+    item, attempt = ITEMS[0], {"answer": "88", "working": "80 - 68 = 12, 100 - 12 = 88"}
+    says, small = "ശരിയായ എണ്ണത്തെ ആകെ കൊണ്ട് ഹരിക്കാമോ?", "ഇതിൽ 68 എന്താണ് കാണിക്കുന്നത്?"
+    start = [{"role": "tutor", "text": "hi"}, {"role": "student", "text": tutor.PUSH}]
+
+    c, state = HintClient("early", [says, small]), {}
+    assert tutor.tutor_guarded(c, item, start, state, attempt=attempt) == small
+    assert state["method_rewrites"] == 1 and "by dividing" in c.calls[1]["messages"][-1]["content"]
+
+    # Allowed once the learner names it, or after two hints
+    named = start[:1] + [{"role": "student", "text": "68/80 ആണോ?"}]
+    stuck = start + [{"role": "tutor", "text": small}, {"role": "student", "text": "അറിയില്ല"}] * 2
+    for i, dlg in enumerate((named, stuck)):
+        assert tutor.tutor_guarded(HintClient(f"ok{i}", [says]), item, dlg, {}, attempt=attempt) == says
+
+    assert tutor.count_early_methods(start + [{"role": "tutor", "text": says}], item) == 1
+
+
+def test_praise_is_gender_neutral():
+    n = tutor.neutral_address
+    assert n("മിടുക്കാ! ഇനി നോക്കാം.") == "വളരെ നല്ലത്! ഇനി നോക്കാം."
+    assert n("മിടുക്കി! ശരി.") == "വളരെ നല്ലത്! ശരി."
+    assert n("നിങ്ങൾ ഒരു മിടുക്കനാണ്!") == "നിങ്ങൾ നന്നായി ചെയ്യുന്നുണ്ട്!"
+    assert n("നല്ല ശ്രമം, മോനേ! തുടരൂ") == "നല്ല ശ്രമം! തുടരൂ"
+    assert n("മോളേ, ഇത് നോക്കൂ") == "ഇത് നോക്കൂ"
+    assert n("വളരെ ശരി. ഇനി?") == "വളരെ ശരി. ഇനി?"

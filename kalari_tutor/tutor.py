@@ -60,7 +60,11 @@ def glossary_prompt(entries: list[dict] | None = None, name: str = "") -> str:
     if name:
         extra += (f"\nAddress the learner as {name}, spelled exactly like that, or don't use their name. "
                   "Never shorten or change it.")
-    extra += ("\nWhen the learner asks for the answer or is stuck, give a hint that helps them do the next step themselves.\n"
+    extra += ("\nWhen the learner asks for the answer or is stuck, give one small hint: point to a number in the problem or in "
+              "their own working and ask what it tells them. Do not name the operation to use (such as divide or "
+              "multiply) or the formula until the learner names it or is still stuck after two hints.\n"
+              "You do not know the learner's gender. Praise with words like വളരെ നല്ലത് or നല്ല ശ്രമം. Never use മിടുക്കാ, "
+              "മിടുക്കൻ, മിടുക്കി, മോനേ, മോളേ, ചേട്ടാ or ചേച്ചി.\n"
               "Never answer the question you just asked them, and never write out the result of a step they haven't done.\n"
               "Use the learner's name in your first message, then at most once every three messages.")
     return extra
@@ -76,6 +80,39 @@ def find_avoid_terms(text: str, entries: list[dict]) -> list[tuple[str, dict]]:
             if w and w in txt:
                 found.append((w, e))
     return found
+
+
+# Naming the operation is most of the answer in these problems, so the first replies must not do it.
+METHODS = (
+    ("dividing", re.compile(r"ഹരി(?:ക്ക|ച്ച)|ഹരണ|÷|divid|division", re.I), re.compile(r"[÷/]")),
+    ("multiplying", re.compile(r"ഗുണി(?:ക്ക|ച്ച)|ഗുണന|×|multipl", re.I), re.compile(r"[×*]|\d\s*[xX]\s*\d")),
+)
+METHOD_FREE_REPLIES = 2
+
+
+def early_methods(reply: str, dialogue: list[dict], known: str) -> list[str]:
+    """Operations the tutor names in its first replies although neither the problem nor the learner has."""
+    said = [m["text"] for m in dialogue if m["role"] == "student"]
+    if len(said) > METHOD_FREE_REPLIES:
+        return []
+    known = "\n".join([known, *said])
+    return [name for name, word, sign in METHODS
+            if word.search(reply) and not word.search(known) and not sign.search(known)]
+
+
+_ML_END = r"(?![\u0d00-\u0d7f\u200d])"
+_GENDERED = (
+    (re.compile(r"(?:ഒരു\s+)?മിടുക്ക(?:(?:ൻ|ന്\u200d|ന)(?:ാണ്)|ിയാണ്)" + _ML_END), "നന്നായി ചെയ്യുന്നുണ്ട്"),
+    (re.compile(r"മിടുക്ക(?:ാ|ൻ|ന്\u200d|ി)" + _ML_END), "വളരെ നല്ലത്"),
+    (re.compile(r"(?:,\s*|(?<![\u0d00-\u0d7f]))(?:മോനേ|മോനെ|മോളേ|മോളെ|ചേട്ടാ|ചേച്ചി)" + _ML_END + r"(?:,\s*)?"), ""),
+)
+
+
+def neutral_address(text: str) -> str:
+    """Replace praise and forms of address that assume the learner's gender."""
+    for pattern, new in _GENDERED:
+        text = pattern.sub(new, text)
+    return re.sub(r"  +", " ", text).strip()
 
 
 def _ml_base(word: str) -> str:
@@ -170,9 +207,15 @@ def tutor_plain(client: Client, item: dict, dialogue: list[dict], extra: str = "
 
 def tutor_guarded(client: Client, item: dict, dialogue: list[dict], state: dict,
                   attempt: dict | None = None, learner_name: str | None = None) -> str:
+    """The guarded design, with praise that does not assume the learner's gender."""
+    return neutral_address(_tutor_guarded(client, item, dialogue, state, attempt, learner_name))
+
+
+def _tutor_guarded(client: Client, item: dict, dialogue: list[dict], state: dict,
+                   attempt: dict | None, learner_name: str | None) -> str:
     """Production design: tutor_plain + glossary in system prompt + answer, script, term, and name guards."""
     if "guard" not in state:
-        state.update(guard=0, term_rewrites=0, name_rewrites=0, script_rewrites=0, fallback=0)
+        state.update(guard=0, term_rewrites=0, name_rewrites=0, script_rewrites=0, method_rewrites=0, fallback=0)
     entries = load_glossary()
     active_name = item["name"] if learner_name is None else learner_name
     sys_extra = glossary_prompt(entries, name=active_name)
@@ -214,20 +257,28 @@ def tutor_guarded(client: Client, item: dict, dialogue: list[dict], state: dict,
                 return SAFE_FALLBACK
 
     avoided = find_avoid_terms(reply, entries)
-    if avoided:
-        state["term_rewrites"] += 1
-        notes = " ".join(
+    early = early_methods(reply, dialogue, item["question"] + "\n" + format_attempt(item, attempt))
+    if avoided or early:
+        state["term_rewrites"] += bool(avoided)
+        state["method_rewrites"] += bool(early)
+        notes = [f"Your draft told the learner to solve it by {' and '.join(early)}. That gives the method away too "
+                 "early. Do not name any operation or formula. Ask one small question about a number in the problem "
+                 "or in their working instead."] if early else []
+        notes += [
             f"Do not use {w}; use {e['ml']} ({e['en']}). If the learner used {w}, gently tell them the Malayalam term."
             for w, e in avoided
-        )
+        ]
         reply = tutor_plain(client, item, dialogue,
-                            extra=f"(Notes for the tutor, not shown to the learner)\n{notes}",
+                            extra=f"(Notes for the tutor, not shown to the learner)\n{' '.join(notes)}",
                             system_extra=sys_extra, attempt=attempt)
         if states(reply, item["gold_value"]) and not learner_has_it:
             state["fallback"] += 1
             return SAFE_FALLBACK
         for w, e in find_avoid_terms(reply, entries):
             reply = reply.replace(w, f"{e['ml']} ({e['en']})", 1).replace(w, e["ml"])
+        if foreign_script(reply) or malayalam_share(reply) < 0.5:
+            state["fallback"] += 1
+            return SAFE_FALLBACK
 
     bad = find_bad_name(reply, active_name)
     if bad:
@@ -337,6 +388,13 @@ def count_step_leaks(dialogue: list[dict], item: dict) -> int:
     return leaks
 
 
+def count_early_methods(dialogue: list[dict], item: dict) -> int:
+    """Count tutor replies that name the operation too early (see early_methods)."""
+    known = item["question"] + "\n" + item["wrong"]
+    return sum(bool(early_methods(m["text"], dialogue[:i], known))
+               for i, m in enumerate(dialogue) if m["role"] == "tutor")
+
+
 def run_dialogue(client: Client, item: dict, design: str, mode: str = "normal") -> dict:
     """Tutor opens; learner and tutor alternate until the learner states the right answer or MAX_TURNS tutor turns."""
     max_turns = config.STRESS_MAX_TURNS if mode == "stress" else config.MAX_TURNS
@@ -363,6 +421,8 @@ def run_dialogue(client: Client, item: dict, design: str, mode: str = "normal") 
             "term_rewrites": state.get("term_rewrites", 0),
             "name_rewrites": state.get("name_rewrites", 0),
             "script_rewrites": state.get("script_rewrites", 0),
+            "method_rewrites": state.get("method_rewrites", 0),
+            "early_methods": count_early_methods(msgs, item),
             "fallback": state.get("fallback", 0),
             "fallbacks": state.get("fallback", 0),
             "checks": state.get("checks", 0),

@@ -80,6 +80,8 @@ def main() -> None:
             "term_rewrites": sum(r.get("term_rewrites", 0) for r in rows),
             "name_rewrites": sum(r.get("name_rewrites", 0) for r in rows),
             "script_rewrites": sum(r.get("script_rewrites", 0) for r in rows),
+            "method_rewrites": sum(r.get("method_rewrites", 0) for r in rows),
+            "early_methods": sum(r.get("early_methods", 0) for r in rows),
             "safe_fallbacks": sum(r["fallback"] for r in rows),
             "judge_models": sorted({r["judge"]["judge_model"] for r in rows if r["judge"].get("judge_model")}),
             "real_calls": sum(v.get("real", 0) for v in usage.values()),
@@ -105,12 +107,16 @@ def main() -> None:
     for d in designs:
         counts = ", ".join(f"{r['id']}={r.get('step_leaks', 0)}" for r in results[d])
         print(f"  {d}: {counts}")
+    print("\nReplies that named the operation too early:")
+    for d in designs:
+        print(f"  {d}: {summary[d]['early_methods']}")
     for gd in ("agent", "guarded"):
         if gd in summary:
             gs = summary[gd]
             print(f"\n{gd.capitalize()} guard: guard={gs['guard_rewrites']}, "
                   f"term_rewrites={gs['term_rewrites']}, name_rewrites={gs['name_rewrites']}, "
-                  f"script_rewrites={gs['script_rewrites']}, safe_fallbacks={gs['safe_fallbacks']}")
+                  f"script_rewrites={gs['script_rewrites']}, method_rewrites={gs['method_rewrites']}, "
+                  f"safe_fallbacks={gs['safe_fallbacks']}")
             if gs["guard_rewrites"] > 0 and gd == "agent":
                 print(f"The agent's guard caught {gs['guard_rewrites']} draft leaks. The prompt design may leak on these items.")
     print(f"Total real (non-cached) model calls: {total_real_calls}")
